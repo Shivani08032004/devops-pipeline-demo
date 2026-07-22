@@ -16,3 +16,22 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t devops-pipeline-demo:ci .
+
+      - name: Run container
+        run: docker run -d -p 3000:3000 --name test-container devops-pipeline-demo:ci
+
+      - name: Wait for app to start
+        run: sleep 3
+
+      - name: Test health endpoint
+        run: |
+          response=$(curl -s http://localhost:3000/health)
+          echo "Response: $response"
+          if [[ "$response" != *"ok"* ]]; then
+            echo "Health check failed!"
+            exit 1
+          fi
+
+      - name: Stop container
+        if: always()
+        run: docker stop test-container && docker rm test-container
