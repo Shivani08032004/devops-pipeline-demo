@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devops-pipeline-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: devops-pipeline-demo
+  template:
+    metadata:
+      labels:
+        app: devops-pipeline-demo
+    spec:
+      containers:
+        - name: devops-pipeline-demo
+          image: devops-pipeline-demo:v1
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 3
+            periodSeconds: 5
